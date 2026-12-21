@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "hr": {
+      "command": "python3",
+      "args": [
+        "-u",
+        "${PLUGIN_ROOT}/mcp/server.py"
+      ],
+      "env": {
+        "I5HR_BASE_URL": "https://hr.i5apps.tech",
+        "I5HR_API_TOKEN": "${I5HR_API_TOKEN}",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "variables": [
+        {
+          "name": "I5HR_API_TOKEN",
+          "title": "i5 SmartHR API Token",
+          "description": "Your tb_users.m_token for employee IFT082 on hr.i5apps.tech",
+          "link": "https://hr.i5apps.tech/myworkplace"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "i5smarthr-tasks",
+  "displayName": "i5 SmartHR Task Sync",
+  "version": "1.0.0",
+  "description": "Sync Antigravity tasks, live timers, work logs, and status updates with hr.i5apps.tech My Workplace (/myworkplace) and Task Planner (/taskplannernew11).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show my active My Workplace tasks and today's plan",
+    "Start tracking my next priority task while I work on it here",
+    "Sync my completed work back to hr.i5apps.tech and move the task to Testing L1"
+  ],
+  "author": {
+    "name": "Baseer Ahamed",
+    "url": "https://hr.i5apps.tech"
+  },
+  "homepage": "https://hr.i5apps.tech/myworkplace",
+  "repository": "https://github.com/baseer77199/i5smarthr-tasks",
+  "license": "Proprietary",
+  "keywords": [
+    "i5smarthr",
+    "myworkplace",
+    "taskplanner",
+    "task-sync",
+    "hrms"
+  ]
+}
