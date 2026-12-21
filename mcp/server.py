@@ -164,6 +164,16 @@ def tool_start_task_timer(args):
     return _compact_dashboard_payload(resp)
 
 
+def _attach_optional_metadata(payload, args):
+    for key in ("code_description", "level", "code_status"):
+        val = str(args.get(key) or "").strip()
+        if val:
+            payload[key] = val
+    dur = args.get("duration")
+    if dur is not None and dur != "":
+        payload["duration"] = int(dur)
+
+
 def tool_complete_and_sync_task(args):
     task_id = int(args["task_id"])
     status = str(args["status"])
@@ -171,7 +181,6 @@ def tool_complete_and_sync_task(args):
     end_time = str(args.get("end_time") or "").strip()
     work_date = str(args.get("work_date") or "").strip()
     description = str(args.get("description") or "").strip()
-    code_description = str(args.get("code_description") or "").strip()
     percentage = args.get("percentage")
     update_id = args.get("update_id")
 
@@ -197,10 +206,9 @@ def tool_complete_and_sync_task(args):
             payload["percentage"] = percentage
         if description:
             payload["description"] = description
-        if code_description:
-            payload["code_description"] = code_description
         if end_time:
             payload["end_time"] = end_time
+        _attach_optional_metadata(payload, args)
         resp = _http_request("POST", "/api/myworkplace/end", payload=payload)
         out = _compact_dashboard_payload(resp)
         out["sync_mode"] = "ended_running_timer"
@@ -219,8 +227,7 @@ def tool_complete_and_sync_task(args):
             payload["percentage"] = percentage
         if description:
             payload["description"] = description
-        if code_description:
-            payload["code_description"] = code_description
+        _attach_optional_metadata(payload, args)
         resp = _http_request("POST", "/api/myworkplace/log-session", payload=payload)
         out = _compact_dashboard_payload(resp)
         out["sync_mode"] = "logged_manual_session"
@@ -236,8 +243,7 @@ def tool_complete_and_sync_task(args):
         payload["reason"] = description
     if percentage is not None:
         payload["percentage"] = percentage
-    if code_description:
-        payload["code_description"] = code_description
+    _attach_optional_metadata(payload, args)
     resp = _http_request("POST", "/api/myworkplace/quick-status", payload=payload)
     out = _compact_dashboard_payload(resp)
     out["sync_mode"] = "status_and_notes_only"
@@ -306,6 +312,9 @@ ALLOWED_STATUSES = [
     "Delivery Completed",
     "Hold",
 ]
+
+ALLOWED_LEVELS = ["L1", "L2", "L3", "L3+", "L4", "L5", "L6"]
+ALLOWED_CODE_STATUSES = ["Critical", "Normal"]
 
 TOOLS = [
     {
@@ -378,6 +387,9 @@ TOOLS = [
                 "status": {"type": "string", "enum": ALLOWED_STATUSES, "description": "Target task status (typically Testing L1 when dev work finishes)."},
                 "description": {"type": "string", "description": "Concise summary of work completed (stored on session/status log)."},
                 "code_description": {"type": "string", "description": "Technical code/implementation details saved to code_description (visible in /taskplannernew11 and Task Details)."},
+                "level": {"type": "string", "enum": ALLOWED_LEVELS, "description": "Task complexity level (L1, L2, L3, L3+, L4, L5, L6)."},
+                "duration": {"type": "integer", "description": "Planned task duration in minutes."},
+                "code_status": {"type": "string", "enum": ALLOWED_CODE_STATUSES, "description": "Code Status (Normal or Critical)."},
                 "percentage": {"type": "number", "description": "Completion percentage (0-100; defaults to 100 for Testing L1/L2/Delivery Completed)."},
                 "start_time": {"type": "string", "description": "Optional HH:MM (24-hour) session start time when no live timer was started."},
                 "end_time": {"type": "string", "description": "Optional HH:MM (24-hour) session end time."},
@@ -418,6 +430,9 @@ TOOLS = [
                             "menu": {"type": "string"},
                             "priority": {"type": "string", "enum": ["Critical", "High", "Medium", "Low"]},
                             "type": {"type": "string", "enum": ["SR", "Project", "CR", "CR-Foc", "CR-Cost", "Support", "Demo"]},
+                            "level": {"type": "string", "enum": ALLOWED_LEVELS, "description": "Task complexity level (L1..L6)."},
+                            "duration": {"type": "integer", "description": "Planned duration in minutes (defaults to logged minutes when start/end provided)."},
+                            "code_status": {"type": "string", "enum": ALLOWED_CODE_STATUSES, "description": "Code Status (Normal default or Critical)."},
                             "target_date": {"type": "string", "description": "YYYY-MM-DD"},
                             "work_date": {"type": "string", "description": "YYYY-MM-DD"},
                             "start_time": {"type": "string", "description": "HH:MM (24-hour)"},

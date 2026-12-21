@@ -15,46 +15,60 @@ synchronized with both `hr.i5apps.tech/myworkplace` and
 `hr.i5apps.tech/taskplannernew11` (both share `t_taskplannernew_t`,
 `taskplanner_update_t`, and `tb_taskplanner_logs`).
 
-## 1. Starting or Inspecting Tasks
-1. Call `get_my_workplace` to inspect active queue tasks, running timers,
-   today's planned tasks (`planned_task_ids`), and completed-today items.
-2. To look up older, `Hold`, `Testing L2`, or `Delivery Completed` tasks shown
-   in `/taskplannernew11`, call `list_taskplanner_tasks`.
-3. When the user starts working on a specific task here, call `start_task_timer`
-   with `task_id` (use `mode: "ask"` if unsure whether another timer is active).
-4. If the work done in Antigravity does not exist in HRMS yet, call
-   `list_projects_and_employees` first to get the exact `project_id`, then
-   confirm project/title/type before calling `create_tasks`.
+## 1. Check Existing Open Tasks First (Before Creating Anything)
 
-## 2. Syncing Finished Work (Hybrid Auto-Sync + Confirm)
+Whenever the user invokes `/i5smarthr-task-sync`, starts working on a task, or
+asks to sync completed work:
 
-Follow these two rules when a task is completed or updated in Antigravity:
+1. Call `get_my_workplace` (and `list_taskplanner_tasks` if needed for `Pending`,
+   `In Progress`, `Rework`, `Hold`, or `Testing L2` items) to inspect all
+   existing open tasks assigned to the user.
+2. **Match against existing `In Progress`, `Pending`, or `Rework` tasks first:**
+   - **If a related task ALREADY exists in `In Progress`, `Pending`, or `Rework`:**
+     - **Inform the user immediately** with its `#<taskplanner_id>`, project,
+       title, and current status (e.g., *"Already `#12345` (`In Progress` /
+       `Pending`) irukku — indha task-la timer start / sync pannattuma?"*).
+     - Do **not** create a duplicate task. Once confirmed (or if the user
+       already started/referenced that `#<taskplanner_id>` unambiguously), use
+       `start_task_timer` or `complete_and_sync_task`.
+   - **If NO related `In Progress` / `Pending` / `Rework` task exists:**
+     - Call `list_projects_and_employees` to look up the exact `project_id`.
+     - **Show the proposed task list / details first and ask confirmation
+       before calling `create_tasks`** (unless the user explicitly approved
+       creating it in advance).
+
+## 2. Task Planner Fields (`level`, `duration`, `code_status`, `code_description`)
+
+Whenever creating (`create_tasks`) or syncing (`complete_and_sync_task`) a task,
+include all relevant `/taskplannernew11` fields:
+- `level`: `L1` | `L2` | `L3` | `L3+` | `L4` | `L5` | `L6`
+- `duration`: planned duration in minutes (defaults to logged minutes when
+  `start_time`–`end_time` are provided)
+- `code_status`: `Normal` (default) or `Critical`
+- `description`: concise summary of verified work completed
+- `code_description`: technical implementation notes / files / tests
+
+## 3. Syncing Finished Work (Hybrid Auto-Sync + Confirm)
 
 - **Auto-Sync When Unambiguous:**
   If the user finishes a task or asks to sync/complete it AND:
-  1. The target `taskplanner_id` is clear (for example, started via
-     `start_task_timer` in this session, uniquely matched by ID/title, or the
-     sole running timer in `active_sessions`), AND
-  2. The target status is clear (default `Testing L1` for developer completion
-     unless the user specifies `Delivery Completed`, `Testing L2`, or
-     `In Progress`),
-  immediately call `complete_and_sync_task` with:
-  - `task_id`
-  - `status` (`Testing L1` by default on dev completion)
-  - `description` (concise summary of verified changes/checks)
-  - `code_description` (technical details/files changed for `/taskplannernew11`)
-  - `start_time` / `end_time` only if explicitly provided by the user and no
-    live timer is running.
+  1. The target `#<taskplanner_id>` is unambiguous (for example, its timer was
+     started via `start_task_timer` in this session, or only one matching open
+     task exists and the user named it), AND
+  2. The target status (`Testing L1`, `Testing L2`, `Delivery Completed`, or
+     `In Progress`) is clear,
+  call `complete_and_sync_task` with `task_id`, `status`, `description`,
+  `code_description`, `level`, `duration`, `code_status`, and `start_time` /
+  `end_time` only if explicitly provided by the user and no timer is running.
 
-- **Confirm Before Syncing When Ambiguous:**
-  Ask the user first if:
-  1. Multiple candidate tasks exist or no `taskplanner_id` is identified,
-  2. It is unclear whether the task should move to `Testing L1`, `Testing L2`,
-     `Delivery Completed`, or remain `In Progress`, or
-  3. No timer was running and the user wants time hours logged without having
-     stated `start_time` and `end_time`.
+- **Confirm First When Ambiguous or Creating New:**
+  Always show the matched existing task or proposed new task list first and wait
+  for user OK if:
+  1. Multiple matching `In Progress` / `Pending` tasks exist,
+  2. No matching open task exists (creating a new task),
+  3. Target status or unrecorded `start_time`/`end_time` is unclear.
 
-## 3. Verification
-After `complete_and_sync_task` or `create_tasks`, verify the returned
-`status: "success"`, `sync_mode`, updated task status, and logged duration,
-then report the synced `taskplanner_id`, new status, and logged time concisely.
+## 4. Verification
+After `complete_and_sync_task` or `create_tasks`, verify `status: "success"`,
+`sync_mode` / `created_ids`, updated status, `level`, `duration`, `code_status`,
+and logged duration, then report concisely.
