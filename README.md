@@ -12,7 +12,7 @@ Portable Antigravity plugin that syncs tasks, live timers, work logs, code descr
 
 1. `python3` (Python 3.6+) installed and available in `PATH`.
 2. Outbound HTTPS access to `https://hr.i5apps.tech` (with the `/api/myworkplace/*` backend deployed).
-3. Your `IFT082` `tb_users.m_token` from `hr.i5apps.tech`.
+3. A permanent MCP token generated from `https://hr.i5apps.tech/myworkplace` (**MCP Token** button, recommended — unaffected by mobile app logins) or your `IFT082` `tb_users.m_token`.
 
 ## Install on Any Server (One Command)
 

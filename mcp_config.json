@@ -15,7 +15,7 @@
         {
           "name": "I5HR_API_TOKEN",
           "title": "i5 SmartHR API Token",
-          "description": "Your tb_users.m_token for employee IFT082 on hr.i5apps.tech",
+          "description": "Permanent MCP token generated from My Workplace -> MCP Token (recommended) or your IFT082 m_token",
           "link": "https://hr.i5apps.tech/myworkplace"
         }
       ]

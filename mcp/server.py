@@ -33,7 +33,7 @@ def _api_token():
     token = os.environ.get("I5HR_API_TOKEN", "").strip()
     if not token or token == "${I5HR_API_TOKEN}":
         raise ApiError(
-            "I5HR_API_TOKEN is not configured. Open the i5smarthr-tasks plugin page in Antigravity and set I5HR_API_TOKEN to your IFT082 tb_users.m_token."
+            "I5HR_API_TOKEN is not configured. Generate a permanent token in hr.i5apps.tech/myworkplace (MCP Token button) and paste it into i5smarthr-tasks plugin settings."
         )
     return token
 
